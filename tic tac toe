@@ -1,0 +1,264 @@
+#########################################################
+# Author: Harold Chiles                                 #
+# Date: 10/31/2026                                      #
+#Purpose: to have an awesome game of tic tac toe        #
+# Issues: if a random word is entered it keeps going after game over #
+#########################################################
+
+
+import random
+
+
+def print_board(board):
+
+    """
+    Description: prints current board
+
+    Parameters:
+    - board: game board 3 by 3
+
+    Returns:
+    none
+    """
+    
+    print()
+    print(f" {board[0][0]} | {board[0][1]} | {board[0][2]} ")
+    print("-----------")
+    print(f" {board[1][0]} | {board[1][1]} | {board[1][2]} ")
+    print("-----------")
+    print(f" {board[2][0]} | {board[2][1]} | {board[2][2]} ")
+    print()
+
+
+def game_mode():
+
+    """
+    Description: prompt user to select the game mode person vs person or computer also asks for O's name
+    
+    Parameters:
+     None
+
+    Returns:
+    selected mode and Player O's name
+    """
+
+    while True:
+        mode = input("person (p) or computer (c): ").lower()
+        if mode == "p":
+            playerO = input("What is Player O's name? ")
+            return mode, playerO
+        elif mode == "c":
+            return mode, "Computer"
+        else:
+            print("Invalid choice. Pick either 'p' or 'c'.")
+
+
+def available_spots(board):
+
+    """
+    Description: Return a list of all remaining open spots on the board by getting rid of the cells with X or O already in them.
+    
+    Parameters:
+    board: game board 
+
+    Returns:
+    list: list showing which spots are open via the numbers on the board 
+    """
+
+    available = []
+    for row in board:
+        for cell in row:
+            if cell != "X" and cell != "O":
+                available.append(cell)
+    return available
+
+
+def user_input(board, current_symbol, current_name, mode):
+
+    """
+    Description: makes sure the turns are alternating and the numbers are within a valid range. also uses the print board function for game update
+
+    Parameters:
+    board: game board 
+    current_symbol: active player symbol which is either X or O
+    current_name:  name of active player
+    mode: showing either human or computer game mode
+
+    Returns:
+    - None
+    """
+   
+    print_board(board)
+
+    if mode == "c" and current_symbol == "O":
+        print(" computers turn: ")
+        spots = available_spots(board)
+        choice = random.choice(spots)
+    else:
+      
+        while True:
+            choice_input = input(f"{current_name} ({current_symbol}), choose a spot (1-9): ")
+
+        
+            if not choice_input.isdigit():                  #isdigit makes sure that the response is a digit as it filters the letters away.                           
+                print("please enter a number from 1-9.")
+                continue
+
+            choice = int(choice_input)
+
+            if choice < 1 or choice > 9:
+                print("choose a spot from 1-9.")
+                continue
+
+            spots = available_spots(board)
+            if choice not in spots:
+                print("You must choose another spot! That spot is already taken.")
+                continue
+
+            break
+
+    for row in range(3):
+        for col in range(3):
+            if board[row][col] == choice:
+                board[row][col] = current_symbol
+
+
+def check_winner(board):
+
+    """
+    Description: checks to see if we have a winner by looking at vertical, horizontal, and diagonal
+
+    Parameters:
+    - board: game board grid
+
+    Returns:
+    - game state which is either true or false and then then which character won, or drew
+    """
+
+    for r in range(3):
+        if board[r][0] == board[r][1] == board[r][2]:
+            return True, board[r][0]
+
+    for c in range(3):
+        if board[0][c] == board[1][c] == board[2][c]:
+            return True, board[0][c]
+
+
+    if board[0][0] == board[1][1] == board[2][2]:
+        return True, board[0][0]
+
+    if board[0][2] == board[1][1] == board[2][0]:
+        return True, board[0][2]
+
+
+    spots = available_spots(board)
+    if len(spots) == 0:
+        return True, "Draw"
+
+    return False, None
+
+
+def reset_board():
+    """
+    Description: resets board
+
+    Parameters:
+    - None
+
+    Returns:
+    - shows the original board and resets and also resets game_over to false so the code can keep running
+    """
+   
+    original_board = [
+        [1, 2, 3],
+        [4, 5, 6],
+        [7, 8, 9]
+    ]
+    game_over = False
+    return original_board, game_over
+
+def starting_player(playerX, playerO):
+    """
+    Description: Randomly select whether x or o to start
+
+    Parameters:
+    - playerX: name of player x
+    - playerO: name of player o
+
+    Returns:
+    - the starting character and the name that goes with it
+    """
+
+    symbol = random.choice(["X", "O"])
+    if symbol == "X":
+        name = playerX 
+    elif symbol == "O":
+        name = playerO
+
+    print(f" ({name}) goes first!")
+    return symbol, name
+
+
+def main():
+    """
+    Description: sets the starting player and then puts the game in a loop where user input is placed and then check winner is run. 
+    If game is over then it offers the funciton reset_board and another game can be played
+
+    Parameters:
+    - None
+
+    Returns:
+    - None
+    """
+    
+    playerX = input("What is your name? ")
+   
+    mode, playerO = game_mode()
+
+    board = [
+        [1, 2, 3],
+        [4, 5, 6],
+        [7, 8, 9]
+    ]
+    game_over = False
+
+    current_symbol = "X"
+    current_name = playerX
+
+    starting_player(playerO, playerX)
+
+    while True:
+   
+        user_input(board, current_symbol, current_name, mode)
+
+        game_over, winner = check_winner(board)
+
+        if game_over == True:
+            print_board(board)
+            if winner == "Draw":
+                print(" Its a draw!")
+            else:
+                winner_name = playerX if winner == "X" else playerO
+                print(f"{winner_name} ({winner}) wins the game!")
+
+           
+            replay = input("Run it back? (yes/no): ").lower()
+            if replay == "yes":
+                board, game_over = reset_board()
+                current_symbol = "X"
+                current_name = playerX
+                continue
+            elif replay == "no":
+                print("Peace my brotha! ")
+                break
+            else:
+                print("please enter yes or no")
+
+        if current_symbol == "X":
+            current_symbol = "O"
+            current_name = playerO
+        else:
+            current_symbol = "X"
+            current_name = playerX
+
+main()
